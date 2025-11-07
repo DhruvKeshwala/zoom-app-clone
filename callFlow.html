@@ -1,0 +1,1857 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <style>
+ 
+</style>
+
+
+
+
+
+ 
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chime Meeting</title>
+
+    <!-- Relative paths for local files -->
+    <!-- Debug Logger (must load first to hijack alerts) -->
+    <script src="./debugLogger.js"></script>
+    <!-- SocketHandler must be from external source (keep absolute) -->
+    <script src="https://playground.codelinden.com/webSocket/SocketHandler.js"></script>
+    <!-- Local files - relative paths -->
+    <script src="./callFlowHandler.js"></script>
+    <script src="./chimeHandler.js"></script>
+    <script src="./camMicPermissionsHandler.js"></script>
+    <script src="./coreChime.js"></script>
+
+    <!-- Chime SDK - Original working version with blur/background support -->
+    <script src="https://fs.codelinden.com/wp-content/plugins/fansocial/assets/chime-final-test/chime.min.js"></script>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    
+    <!-- NEW COMPREHENSIVE VUE TEMPLATES - STYLES AND FONTS -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css">
+    <script src="./script.js"></script>
+    
+    <!-- Final Template Flow is driven by the ORIGINAL Vue instance (state/substate). -->
+    <!-- Load template/component bundles for reuse, but do NOT mount a second Vue app. -->
+    <script src="./vueComponents.js" defer></script>
+    <script src="./vueComponentTemplates.js" defer></script>
+    <script src="./vueComponentsMerch.js" defer></script>
+    <script src="./vueComponentsSettings.js" defer></script>
+    <script src="./vueComponentsCall.js" defer></script>
+    <script src="./vueComponentsVideoCall.js" defer></script>
+    <script src="./vueComponentsWaitingConnected.js" defer></script>
+    <script src="./vueComponentCamMicPermissions.js" defer></script>
+    <script src="./vueComponentsModelFeatures.js" defer></script>
+
+    <style>
+      /* body{
+        overflow: hidden;
+      } */
+      * {
+        scrollbar-width: none;
+        -ms-overflow-style: none;  
+      }
+
+      *::-webkit-scrollbar {
+        display: none;
+      }
+
+      .meeting-col {
+        max-width: 400px;
+        margin: auto;
+      }
+ 
+
+      .section {
+        margin-bottom: 20px;
+      }
+
+      .person {
+        margin-bottom: 15px;
+      }
+
+      .feed {
+        width: 100%;
+        aspect-ratio: 16/9;
+        background: #000;
+      }
+
+      input,
+      button,
+      select {
+        font: inherit;
+      }
+
+      video {
+        width: 100%;
+        max-width: 520px;
+        background: #000;
+        object-fit: cover;
+      }
+
+      [data-status] {
+        padding: 6px 8px;
+        display: inline-block;
+      }
+
+      [data-status="connecting"] {
+        background: #d1fae5;
+      }
+
+      [data-status="connected"] {
+        background: #bbf7d0;
+      }
+
+      [data-status="disconnected"] {
+        background: #fecaca;
+      }
+
+      [data-q] {
+        height: 6px;
+        background: #ddd;
+        max-width: 520px;
+      }
+
+      [data-q] i {
+        display: block;
+        height: 100%;
+        width: 100%;
+      }
+
+      [data-q][data-level="bad"] i {
+        background: #f87171;
+        width: 33%;
+      }
+
+      [data-q][data-level="fair"] i {
+        background: #facc15;
+        width: 66%;
+      }
+
+      [data-q][data-level="good"] i {
+        background: #34d399;
+        width: 100%;
+      }
+
+      [row] {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+
+      [col] {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+
+      .statusline {
+        font-size: 12px;
+        opacity: 0.9;
+        max-width: 520px;
+      }
+
+      .statusline b {
+        font-weight: 600;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 2px 6px;
+        border-radius: 6px;
+        margin-right: 6px;
+      }
+
+      .grid-tiles {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 8px;
+        max-width: 1040px;
+      }
+
+      #reaction-layer {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 3000;
+      }
+
+      .reaction-float {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%) scale(0.6);
+        font-size: 64px;
+        filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35));
+        opacity: 0;
+        animation: pop-float 1200ms ease-out forwards;
+      }
+
+      .avatar--shape--1{
+        aspect-ratio: 1 / 1;
+        position: relative;
+        overflow: hidden;
+        border-radius: 25% 75% 50% 51% / 45% 65% 36% 55% !important;
+        width: 2.25rem;
+        height: 2.25rem;
+      }
+      .avatar--shape--1 img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        position: absolute;
+        top: 0;
+        left: 0;
+      }
+      .aspect-344-198{
+        aspect-ratio: 344.00 / 198.16;
+      }
+      .aspect-179-103{
+        aspect-ratio: 179.00/103.11;
+      }
+      .bg-yellow1{
+        background: linear-gradient(0deg, rgba(0, 0, 0, 0.10) 0%, rgba(0, 0, 0, 0.10) 100%), linear-gradient(0deg, rgba(255, 205, 41, 0.75) -3.06%, rgba(255, 205, 41, 0.00) 117.35%);
+      }
+      .selected-green{
+        border: 2px solid var(--Brand-green, #07F468) !important;
+      }
+
+      #chatToggleBtn img.black-chat-icon{
+        display: none;
+      }
+      #chatToggleBtn.active img{
+        display: none;
+      }
+      #chatToggleBtn.active img.black-chat-icon{
+        display: flex !important;
+      }
+
+      @keyframes pop-float {
+        0% {
+          opacity: 0;
+          transform: translate(-50%, -50%) scale(0.6);
+        }
+
+        20% {
+          opacity: 1;
+          transform: translate(-50%, -50%) scale(1);
+        }
+
+        70% {
+          opacity: 1;
+          transform: translate(-50%, -58%) scale(1);
+        }
+
+        100% {
+          opacity: 0;
+          transform: translate(-50%, -72%) scale(1.05);
+        }
+      }
+
+      @media screen and (max-width: 1024px) {
+        #giftPanel{
+          border-radius: 10px 10px 0 0;
+        }
+      }
+      @media screen and (max-width: 479px) {
+        .merch-media-wrapper{
+          width: 100% !important;
+          height: 381px !important;
+          aspect-ratio: 1/1 !important;
+        }
+        .attach-subs-card{
+          width: 100% !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ===== Vue 3 bridge (passive listener) ===== -->
+    <script src="https://unpkg.com/vue@3.4.31/dist/vue.global.prod.js"></script>
+
+    <!-- Original Debug/Control Interface and Final Template Flow (same Vue instance) -->
+    <div id="app" >
+ 
+
+<div data-chime-templates>
+
+  <!-- 📞 CALLER STATES -->
+  <div v-if="state==='caller:startCall'">
+    [Caller] Choose an option to start your call — audio or video.
+  </div>
+
+  <div v-if="state==='caller:callWaiting'">
+    [Caller] Calling… waiting for the other person to answer. Displays user info, call type, and loading indicator.
+  </div>
+
+  <div v-if="state==='caller:callAccepted'">
+    [Caller] The callee has accepted your call! Preparing your audio or video connection.
+  </div>
+
+  <div v-if="state==='caller:waitingForCamMicPermissions'">
+    [Caller] Waiting for camera or microphone permissions… please allow access to continue.
+  </div>
+
+  <div v-if="state==='caller:connectedJoined'">
+    [Caller] Connected and joined - waiting for Callee to join!
+  </div>
+
+  <div v-if="state==='caller:rejected'">
+    [Caller] ❌ You canceled the call.
+  </div>
+
+  <div v-if="state==='caller:declined'">
+    [Caller] 🚫 The other person declined your call.
+  </div>
+
+  <div v-if="state==='caller:terminated'">
+    [Caller] 🔌 The call has ended.
+  </div>
+
+
+  <!-- 🎥 CALLEE STATES -->
+  <div v-if="state==='callee:incomingAudioCall'">
+    [Callee] 📞 Incoming audio call — displaying caller’s name, avatar, and call controls.
+  </div>
+
+  <div v-if="state==='callee:incomingVideoCall'">
+    [Callee] 🎥 Incoming video call — showing caller’s details with options to accept or decline.
+  </div>
+
+  <div v-if="state==='callee:callAccepted'">
+    [Callee] ✅ You accepted the call.
+  </div>
+
+   <div v-if="state==='callee:waitingForCamMicPermissions'">
+    [Callee] Waiting for camera or microphone permissions… please allow access to continue.
+  </div>
+
+ 
+  <div v-if="state==='callee:connected'">
+    [Callee] 🔗 Connecting to the call…
+  </div>
+
+  <div v-if="state==='callee:joined'">
+    [Callee]  Joined with the callee.
+  </div>
+
+  <div v-if="state==='callee:rejected'">
+    [Callee] ❌ You rejected the call.
+  </div>
+
+  <div v-if="state==='callee:declined'">
+    [Callee] 🚫 The caller declined your invitation.
+  </div>
+
+  <div v-if="state==='callee:terminated'">
+    [Callee] 🔌 The call has ended.
+  </div>
+
+
+  <!-- 🤝 SHARED STATES (Both) -->
+  <div v-if="state==='shared:networkIssue'">
+    [Both] ⚠️ Network issue detected. Trying to reconnect…
+  </div>
+
+  <div v-if="state==='shared:reconnecting'">
+    [Both] ♻️ Reconnecting to the call… please wait.
+  </div>
+
+  <div v-if="state==='shared:disconnected'">
+    [Both] ⚡ Disconnected from the call. Attempting to restore connection.
+  </div>
+
+  <div v-if="state==='shared:inCall'">
+    [Both] 🎉 Call is active! Both participants are connected.
+  </div>
+
+</div>
+ 
+    </div><!-- .app --><span>test</span>
+
+
+ 
+
+
+
+
+
+
+      <div id="call-controls">
+        <h2 style="font-size: 2em">call Controls</h2>
+        <table style="width: 100%; border-collapse: collapse" border="1">
+          <tbody>
+            <tr>
+              <td style="padding: 5px; border: 1px solid black">
+                <strong>Initiate Call</strong>
+              </td>
+              <td style="padding: 5px; border: 1px solid black">
+                <button
+                  id="btnStartInstantCall"
+                  style="
+                    border: 1px solid #ccc;
+                    padding: 2px 6px;
+                    text-decoration: none;
+                    background: #f0f0f0;
+                    color: #333;
+                    margin: 0 5px;
+                  "
+                >
+              Start Instant Call
+            </button>
+                <button
+                  id="btnStartAudioCall"
+                  style="
+                    border: 1px solid #ccc;
+                    padding: 2px 6px;
+                    text-decoration: none;
+                    background: #f0f0f0;
+                    color: #333;
+                    margin: 0 5px;
+                  "
+                >
+                  🎤 Start Audio Instant Call
+            </button>
+                <button
+                  id="btnStartVideoCall"
+                  style="
+                    border: 1px solid #ccc;
+                    padding: 2px 6px;
+                    text-decoration: none;
+                    background: #f0f0f0;
+                    color: #333;
+                    margin: 0 5px;
+                  "
+                >
+                  📹 Start Video Instant Call
+            </button>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 5px; border: 1px solid black">
+                <strong>Respond to Call</strong>
+              </td>
+              <td style="padding: 5px; border: 1px solid black">
+                <button
+                  id="btnAccept"
+                  style="
+                    border: 1px solid #ccc;
+                    padding: 2px 6px;
+                    text-decoration: none;
+                    background: #f0f0f0;
+                    color: #333;
+                    margin: 0 5px;
+                  "
+                >
+                  Accept
+            </button>
+                <select id="rejectReason">
+                  <option value="busy">Busy</option>
+                  <option value="not_available">Not available</option>
+                  <option value="in_another_call">In another call</option>
+                  <option value="spam">Spam</option>
+                </select>
+                <button
+                  id="btnReject"
+                  style="
+                    border: 1px solid #ccc;
+                    padding: 2px 6px;
+                    text-decoration: none;
+                    background: #f0f0f0;
+                    color: #333;
+                    margin: 0 5px;
+                  "
+                >
+                  Reject
+                </button>
+                <button
+                  id="btnCancelCall"
+                  style="
+                    border: 1px solid #ccc;
+                    padding: 2px 6px;
+                    text-decoration: none;
+                    background: #f0f0f0;
+                    color: #333;
+                    margin: 0 5px;
+                  "
+                >
+                  Cancel
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 5px; border: 1px solid black">
+                <strong>Media Controls</strong>
+              </td>
+              <td style="padding: 5px; border: 1px solid black">
+                <a
+                  id="link-video-on"
+                  href="#"
+                  style="
+                    border: 1px solid #ccc;
+                    padding: 2px 6px;
+                    text-decoration: none;
+                    background: #f0f0f0;
+                    color: #333;
+                    margin: 0 5px;
+                  "
+              >Video On</a
+            >
+                <a
+                  id="link-video-off"
+                  href="#"
+                  style="
+                    border: 1px solid #ccc;
+                    padding: 2px 6px;
+                    text-decoration: none;
+                    background: #f0f0f0;
+                    color: #333;
+                    margin: 0 5px;
+                  "
+              >Video Off</a
+            >
+                <a
+                  id="link-audio-on"
+                  href="#"
+                  style="
+                    border: 1px solid #ccc;
+                    padding: 2px 6px;
+                    text-decoration: none;
+                    background: #f0f0f0;
+                    color: #333;
+                    margin: 0 5px;
+                  "
+              >Audio On</a
+            >
+                <a
+                  id="link-audio-off"
+                  href="#"
+                  style="
+                    border: 1px solid #ccc;
+                    padding: 2px 6px;
+                    text-decoration: none;
+                    background: #f0f0f0;
+                    color: #333;
+                    margin: 0 5px;
+                  "
+              >Audio Off</a
+            >
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 5px; border: 1px solid black">
+                <strong>Video Effects</strong>
+              </td>
+              <td style="padding: 5px; border: 1px solid black">
+                <label>Blur:</label>
+                <select id="blurLevelSelect">
+                  <option value="off">Off</option>
+                  <option value="low">Low</option>
+                  <option value="medium">Medium</option>
+                  <option value="high">High</option>
+                </select>
+                <label>Background:</label>
+                <select id="backgroundSelect">
+                  <option value="">None</option>
+                  <option
+                    value="https://fs.codelinden.com/wp-content/uploads/2024/bg1.jpg"
+                  >
+                    Beach
+                  </option>
+                  <option
+                    value="https://fs.codelinden.com/wp-content/uploads/2024/bg2.jpg"
+                  >
+                    Office
+                  </option>
+                  <option
+                    value="https://fs.codelinden.com/wp-content/uploads/2024/bg3.jpg"
+                  >
+                    Nature
+                  </option>
+                  <option
+                    value="https://fs.codelinden.com/wp-content/uploads/2024/bg4.jpg"
+                  >
+                    City
+                  </option>
+                </select>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 5px; border: 1px solid black">
+                <strong>Data Actions</strong>
+              </td>
+              <td style="padding: 5px; border: 1px solid black">
+            <a
+              id="link-react"
+              href="#"
+              data-flag="reaction"
+              data-payload='{"emoji":"❤️","intensity":1,"target":"all"}'
+                  style="
+                    border: 1px solid #ccc;
+                    padding: 2px 6px;
+                    text-decoration: none;
+                    background: #f0f0f0;
+                    color: #333;
+                    margin: 0 5px;
+                  "
+              >React</a
+            >
+            <a
+              id="link-send-gift"
+              href="#"
+              data-flag="gift"
+              data-payload='{"giftId":"rose","qty":1,"target":"all"}'
+                  style="
+                    border: 1px solid #ccc;
+                    padding: 2px 6px;
+                    text-decoration: none;
+                    background: #f0f0f0;
+                    color: #333;
+                    margin: 0 5px;
+                  "
+              >Send Gift</a
+            >
+            <a
+              id="link-send-chat"
+              href="#"
+              data-flag="chat"
+              data-payload='{"text":"Hi there!","target":"all"}'
+                  style="
+                    border: 1px solid #ccc;
+                    padding: 2px 6px;
+                    text-decoration: none;
+                    background: #f0f0f0;
+                    color: #333;
+                    margin: 0 5px;
+                  "
+              >Send Chat</a
+            >
+            <a
+              id="link-send-chat-promo"
+              href="#"
+              data-flag="chatPromo"
+              data-payload='{"promoId":"WELCOME10","target":"all"}'
+                  style="
+                    border: 1px solid #ccc;
+                    padding: 2px 6px;
+                    text-decoration: none;
+                    background: #f0f0f0;
+                    color: #333;
+                    margin: 0 5px;
+                  "
+              >Send Promo</a
+            >
+            <a
+              id="link-tip"
+              href="#"
+              data-flag="tip"
+              data-payload='{"amount":10,"currency":"TOK","target":"all"}'
+                  style="
+                    border: 1px solid #ccc;
+                    padding: 2px 6px;
+                    text-decoration: none;
+                    background: #f0f0f0;
+                    color: #333;
+                    margin: 0 5px;
+                  "
+              >Tip</a
+            >
+              </td>
+            </tr>
+          </tbody>
+        </table>
+          </div>
+     
+     
+          <div id="debug-container">
+        <h2 style="font-size: 2em">debug Controls</h2>
+        <table style="width: 100%; border-collapse: collapse" border="1">
+          <tbody>
+            <tr>
+              <td style="padding: 5px; border: 1px solid black">
+                <strong>Call Type</strong>
+              </td>
+              <td style="padding: 5px; border: 1px solid black">
+                <select id="callType">
+                  <option value="INSTANT_ONE_ON_ONE">Instant one on one</option>
+                  <option value="SCHEDULED_ONE_ON_ONE">
+                    Schedule one on one
+                  </option>
+                  <option value="GROUP_ONE_ON_ONE">Group one on one</option>
+                </select>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 5px; border: 1px solid black">
+                <strong>Role</strong>
+              </td>
+              <td style="padding: 5px; border: 1px solid black">
+                <select id="role">
+                  <option value="host">Host</option>
+                  <option value="collaborator">Collaborator</option>
+                  <option value="attendee">Attendee</option>
+                </select>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 5px; border: 1px solid black">
+                <strong>User IDs</strong>
+              </td>
+              <td style="padding: 5px; border: 1px solid black">
+                <input
+                  id="currentUserId"
+                  placeholder="Your ID"
+                  autocomplete="off"
+                />
+                <input
+                  id="targetUserId"
+                  placeholder="Target User ID"
+                  autocomplete="off"
+                />
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 5px; border: 1px solid black">
+                <strong>Socket</strong>
+              </td>
+              <td style="padding: 5px; border: 1px solid black">
+                <button
+                  id="btnLoginRegister"
+                  style="
+                    border: 1px solid #ccc;
+                    padding: 2px 6px;
+                    text-decoration: none;
+                    background: #f0f0f0;
+                    color: #333;
+                    margin: 0 5px;
+                  "
+                >
+                  Register Logged In (Connect Socket)
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 5px; border: 1px solid black">
+                <strong>Chime Call State</strong>
+              </td>
+              <td style="padding: 5px; border: 1px solid black">
+                <div id="ui-status" style="display: inline-block">
+                  <strong>Status:</strong> Idle…
+        </div>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 5px; border: 1px solid black">
+                <strong>UI State</strong>
+              </td>
+              <td style="padding: 5px; border: 1px solid black">
+                <div style="display: inline-block">
+                  current → state: <b>{{ state || '(none)' }}</b> / substate:
+                  <b>{{ substate || '(none)' }}</b>
+      </div>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 5px; border: 1px solid black">
+                <strong>Vue State Shifter</strong>
+              </td>
+              <td style="padding: 5px; border: 1px solid black">
+                <label>state:</label>
+<select id="stateSelect" onchange="CallHandler.dipatchUI(this.value)">
+                  <option value="">(none)</option>
+
+                    <!-- Caller -->
+                    <option value="caller:startCall">caller:startCall</option>
+                    <option value="caller:callWaiting">caller:callWaiting</option>
+                    <option value="caller:callAccepted">caller:callAccepted</option>
+                    <option value="caller:waitingForCamMicPermissions">caller:waitingForCamMicPermissions</option>
+                    <option value="caller:connectedJoined">caller:connectedJoined</option>
+                    <option value="caller:rejected">caller:rejected</option>
+                    <option value="caller:declined">caller:declined</option>
+                    <option value="caller:terminated">caller:terminated</option>
+
+                      <!-- Callee -->
+                    <option value="callee:incomingAudioCall">callee:incomingAudioCall</option>
+                    <option value="callee:incomingVideoCall">callee:incomingVideoCall</option>
+                    <option value="callee:callAccepted">callee:callAccepted</option>
+                    <option value="callee:waitingForCamMicPermissions">callee:waitingForCamMicPermissions</option>
+                    <option value="callee:connected">callee:connected</option>
+                    <option value="callee:joined">callee:joined</option>
+                    <option value="callee:rejected">callee:rejected</option>
+                    <option value="callee:declined">callee:declined</option>
+                    <option value="callee:terminated">callee:terminated</option>
+                </select>
+
+                <label>substate:</label>
+                <select
+                  
+                  title="Substates for testing to integrate later"
+                >
+                  <option value="">(none)</option>
+                  <option value="test1">test1</option>
+                  <option value="test2">test2</option>
+                  <option value="test3">test3</option>
+                  <option value="test3">test4</option>
+                </select>
+
+   
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 5px; border: 1px solid black">
+                <strong>Camera Status</strong>
+              </td>
+              <td style="padding: 5px; border: 1px solid black">
+                <strong data-cam-mic-element="status-camera">prompt</strong>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 5px; border: 1px solid black">
+                <strong>Microphone Status</strong>
+              </td>
+              <td style="padding: 5px; border: 1px solid black">
+                <strong data-cam-mic-element="status-microphone">prompt</strong>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 5px; border: 1px solid black">
+                <strong>Camera Permission Needed</strong>
+              </td>
+              <td style="padding: 5px; border: 1px solid black">
+                <div data-cam-mic-element="need-camera" hidden>
+                  📷 Camera permission needed
+      </div>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 5px; border: 1px solid black">
+                <strong>Microphone Permission Needed</strong>
+              </td>
+              <td style="padding: 5px; border: 1px solid black">
+                <div data-cam-mic-element="need-microphone" hidden>
+                  🎤 Microphone permission needed
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 5px; border: 1px solid black">
+                <strong>Cam/Mic Actions</strong>
+              </td>
+              <td style="padding: 5px; border: 1px solid black">
+                <button
+                  data-cam-mic-action="check-permissions"
+                  style="
+                    border: 1px solid #ccc;
+                    padding: 2px 6px;
+                    text-decoration: none;
+                    background: #f0f0f0;
+                    color: #333;
+                    margin: 0 5px;
+                  "
+                >
+                  Check Permissions
+                </button>
+                <button
+                  data-cam-mic-action="request-camera-microphone"
+                  style="
+                    border: 1px solid #ccc;
+                    padding: 2px 6px;
+                    text-decoration: none;
+                    background: #f0f0f0;
+                    color: #333;
+                    margin: 0 5px;
+                  "
+                >
+                  Request Both
+                </button>
+                <button
+                  data-cam-mic-action="stop-streams"
+                  style="
+                    border: 1px solid #ccc;
+                    padding: 2px 6px;
+                    text-decoration: none;
+                    background: #f0f0f0;
+                    color: #333;
+                    margin: 0 5px;
+                  "
+                >
+                  Stop Streams
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 5px; border: 1px solid black">
+                <strong>Meeting Actions</strong>
+              </td>
+              <td style="padding: 5px; border: 1px solid black">
+                <a
+                  id="link-join-meeting"
+                  href="#"
+                  style="
+                    border: 1px solid #ccc;
+                    padding: 2px 6px;
+                    text-decoration: none;
+                    background: #f0f0f0;
+                    color: #333;
+                    margin: 0 5px;
+                  "
+                  >Join Meeting</a
+                >
+                <a
+                  id="link-start"
+                  href="#"
+                  style="
+                    border: 1px solid #ccc;
+                    padding: 2px 6px;
+                    text-decoration: none;
+                    background: #f0f0f0;
+                    color: #333;
+                    margin: 0 5px;
+                  "
+                  >Start</a
+                >
+                <a
+                  id="link-end"
+                  href="#"
+                  style="
+                    border: 1px solid #ccc;
+                    padding: 2px 6px;
+                    text-decoration: none;
+                    background: #f0f0f0;
+                    color: #333;
+                    margin: 0 5px;
+                  "
+                  >End</a
+                >
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 5px; border: 1px solid black">
+                <strong>ChimeDebugLog</strong>
+              </td>
+              <td
+                style="
+                  padding: 5px;
+                  border: 1px solid black;
+                  background: #111;
+                  color: #0f0;
+                  font-family: monospace;
+                  font-size: 12px;
+                "
+              >
+                <div
+                  id="debug-log-output"
+                  style="height: 200px; overflow-y: scroll"
+                ></div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div id="host-controls">
+        <h2 style="font-size: 2em">Host Controls</h2>
+        <table style="width: 100%; border-collapse: collapse" border="1">
+          <tbody>
+            <tr>
+              <td style="padding: 5px; border: 1px solid black">
+                <strong>Bulk Actions</strong>
+              </td>
+              <td style="padding: 5px; border: 1px solid black">
+                <button
+                  id="btn-mute-all"
+                  style="
+                    border: 1px solid #ccc;
+                    padding: 2px 6px;
+                    text-decoration: none;
+                    background: #f0f0f0;
+                    color: #333;
+                    margin: 0 5px;
+                  "
+                >
+              Mute All
+            </button>
+            <button
+              id="btn-unmute-all"
+                  style="
+                    border: 1px solid #ccc;
+                    padding: 2px 6px;
+                    text-decoration: none;
+                    background: #f0f0f0;
+                    color: #333;
+                    margin: 0 5px;
+                  "
+            >
+              Unmute All
+            </button>
+                <button
+                  id="btn-end-for-all"
+                  style="
+                    border: 1px solid #ccc;
+                    padding: 2px 6px;
+                    text-decoration: none;
+                    background: #f0f0f0;
+                    color: #333;
+                    margin: 0 5px;
+                  "
+                >
+              End Call for All
+            </button>
+            <button
+              id="btn-set-max-attendees"
+                  style="
+                    border: 1px solid #ccc;
+                    padding: 2px 6px;
+                    text-decoration: none;
+                    background: #f0f0f0;
+                    color: #333;
+                    margin: 0 5px;
+                  "
+            >
+              Set Max Attendees
+            </button>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 5px; border: 1px solid black">
+                <strong>Assign Host</strong>
+              </td>
+              <td style="padding: 5px; border: 1px solid black">
+                <select id="select-host-candidate">
+                  <option value="">Select participant…</option>
+                </select>
+                <button
+                  id="btn-assign-host"
+                  style="
+                    border: 1px solid #ccc;
+                    padding: 2px 6px;
+                    text-decoration: none;
+                    background: #f0f0f0;
+                    color: #333;
+                    margin: 0 5px;
+                  "
+                >
+                  Assign
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 5px; border: 1px solid black">
+                <strong>Manage Collaborators</strong>
+              </td>
+              <td style="padding: 5px; border: 1px solid black">
+                <input
+                  id="input-collabs"
+                  placeholder="uid1, uid2, uid3, uid4"
+                />
+                <button
+                  id="btn-save-collabs"
+                  style="
+                    border: 1px solid #ccc;
+                    padding: 2px 6px;
+                    text-decoration: none;
+                    background: #f0f0f0;
+                    color: #333;
+                    margin: 0 5px;
+                  "
+                >
+                  Save
+                </button>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 5px; border: 1px solid black">
+                <strong>Meeting Info</strong>
+              </td>
+              <td style="padding: 5px; border: 1px solid black">
+            <span>Meeting: <code id="label-meeting-id">-</code></span> •
+            <span>Type: <code id="label-meeting-type">-</code></span> •
+            <span
+                  >Participants:
+                  <code id="label-participant-count">0</code>/<code
+                id="label-max-participants"
+                >-</code
+              ></span
+            >
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+ 
+
+
+
+
+
+<script>
+  (function bootstrapVue() {
+    function startApp() {
+      const { ref, onMounted, onBeforeUnmount } = Vue;
+
+      const comps = {};
+      if (window.VueComponents?.WaitingConnected) {
+        comps.WaitingConnected = window.VueComponents.WaitingConnected;
+      }
+      if (window.VueComponents?.TemplateCamMicPermissions) {
+        comps.TemplateCamMicPermissions = window.VueComponents.TemplateCamMicPermissions;
+      }
+
+      try {
+        const app = Vue.createApp({
+          components: comps,
+          setup() {
+            const state = ref('');
+            const substate = ref('');
+            const stateSel = ref('');
+            const subSel = ref('');
+
+            // const applyUiState = (st, sub) => {
+            //   alert('state changed: ' + st);
+            //   state.value = st;
+            //   substate.value = sub;
+            //   document.dispatchEvent(
+            //     new CustomEvent('chime-ui::state', {
+            //       detail: { state: st, substate: sub || '', ts: Date.now() },
+            //     }),
+            //   );
+            // };
+
+            const handleUiStateEvent = (e) => {
+              const d = e.detail;
+              if (d && d.state) {
+                state.value = d.state;
+                substate.value = d.substate || '';
+              }
+            };
+
+            onMounted(() => {
+              document.addEventListener('chime-ui::state', handleUiStateEvent);
+
+              const logUiClick = (action) => {
+                if (typeof DebugLogger !== 'undefined' && DebugLogger?.addLog) {
+                  DebugLogger.addLog(state.value || 'ready', 'NOTICE', 'UI', `${action} clicked`);
+                }
+              };
+
+              const buttons = [
+                { id: 'link-video-on', label: 'Video On' },
+                { id: 'link-video-off', label: 'Video Off' },
+                { id: 'link-audio-on', label: 'Audio On' },
+                { id: 'link-audio-off', label: 'Audio Off' },
+                { id: 'link-react', label: 'React' },
+                { id: 'link-send-gift', label: 'Send Gift' },
+                { id: 'link-send-chat', label: 'Send Chat' },
+                { id: 'link-send-chat-promo', label: 'Send Promo' },
+                { id: 'link-tip', label: 'Tip' },
+                { id: 'link-join-meeting', label: 'Join Meeting' },
+                { id: 'link-start', label: 'Start' },
+                { id: 'link-end', label: 'End' },
+              ];
+
+              buttons.forEach(({ id, label }) => {
+                const el = document.getElementById(id);
+                if (el) {
+                  el.addEventListener('click', () => logUiClick(label));
+                }
+              });
+            });
+
+            onBeforeUnmount(() => {
+              document.removeEventListener('chime-ui::state', handleUiStateEvent);
+            });
+
+            return {
+              state,
+              substate,
+              stateSel,
+              subSel
+            };
+          },
+        });
+
+        app.mount('#app');
+      } catch (error) {
+        console.error('Error creating Vue app:', error);
+      }
+    }
+
+    function ensureVueReady() {
+      if (!window.Vue || typeof Vue.createApp !== 'function') {
+        console.warn('Vue not ready yet. Retrying...');
+        setTimeout(ensureVueReady, 100);
+        return;
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', startApp, { once: true });
+      } else {
+        startApp();
+      }
+    }
+
+    ensureVueReady();
+  })();
+</script>
+
+
+    <div class="container py-4">
+      <h1 class="h4 mb-4">Chime Meeting - Refactored</h1>
+
+      <!-- ============================================
+         VIDEO STAGE (Tailwind Grid Layout)
+         ============================================ -->
+      <div
+        id="video-containers"
+        class="relative overflow-hidden max-w-6xl mx-auto h-[78vh] p-3 bg-white border rounded-xl shadow grid grid-cols-12 grid-rows-2 gap-3"
+      >
+        <!-- Host Container -->
+        <div
+          id="host-container"
+          data-name="host"
+          data-container-type="host"
+          data-attendee-id=""
+          data-role="host"
+          class="tile flex items-center justify-center rounded-xl border border-slate-300 bg-slate-900 text-white video-card hidden"
+        >
+          <!-- Video element will be added by UiMapTileToCard -->
+        </div>
+
+        <!-- Collaborator 1 Container -->
+        <div
+          id="collab1-container"
+          data-name="collab1"
+          data-container-type="collaborator"
+          data-collab-index="1"
+          data-attendee-id=""
+          data-role="collaborator"
+          class="tile flex items-center justify-center rounded-xl border border-slate-300 bg-slate-900 text-white video-card hidden"
+        >
+          <!-- Video element will be added by UiMapTileToCard -->
+        </div>
+
+        <!-- Collaborator 2 Container -->
+        <div
+          id="collab2-container"
+          data-name="collab2"
+          data-container-type="collaborator"
+          data-collab-index="2"
+          data-attendee-id=""
+          data-role="collaborator"
+          class="tile flex items-center justify-center rounded-xl border border-slate-300 bg-slate-900 text-white video-card hidden"
+        >
+          <!-- Video element will be added by UiMapTileToCard -->
+        </div>
+
+        <!-- Collaborator 3 Container -->
+        <div
+          id="collab3-container"
+          data-name="collab3"
+          data-container-type="collaborator"
+          data-collab-index="3"
+          data-attendee-id=""
+          data-role="collaborator"
+          class="tile flex items-center justify-center rounded-xl border border-slate-300 bg-slate-900 text-white video-card hidden"
+        >
+          <!-- Video element will be added by UiMapTileToCard -->
+        </div>
+
+        <!-- Attendee Container -->
+        <div
+          id="attendee-container"
+          data-name="attendee"
+          data-container-type="attendee"
+          data-attendee-id=""
+          data-role="attendee"
+          class="tile flex items-center justify-center rounded-xl border border-slate-300 bg-slate-900 text-white video-card hidden"
+        >
+          <!-- Video element will be added by UiMapTileToCard -->
+        </div>
+      </div>
+
+      <!-- ============================================
+         STATUS DISPLAY (Temporary UI)
+         ============================================ -->
+      <div class="mt-4">
+      </div>
+    </div> 
+
+    <style>
+      /* State-based styling for permission status */
+      [data-state="granted"] {
+        background-color: #d1fae5 !important;
+        color: #065f46 !important;
+      }
+      [data-state="denied"] {
+        background-color: #fee2e2 !important;
+        color: #991b1b !important;
+      }
+      [data-state="prompt"] {
+        background-color: #fef3c7 !important;
+        color: #92400e !important;
+      }
+      [data-state="unsupported"],
+      [data-state="error"] {
+        background-color: #f3f4f6 !important;
+        color: #6b7280 !important;
+      }
+
+      /* Show video preview when it has content */
+      video[data-cam-mic-element="video-preview"]:not([src=""]) {
+        display: block !important;
+      }
+
+      /* Role-Based UI System CSS */
+      .hidden {
+        display: none !important;
+      }
+
+      .video-card {
+        transition: all 0.3s ease;
+      }
+
+      .video-card.active {
+        border-color: #0d6efd !important;
+        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+      }
+
+      .video-card video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 0.75rem;
+      }
+
+      /* Ensure tiles fill their grid cells properly */
+      .tile {
+        position: relative;
+        overflow: hidden;
+        min-height: 0; /* Allow grid items to shrink */
+      }
+
+      /* Make video elements fill containers */
+      .tile > video {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      /* Grid items should fill their cell */
+      .grid > * {
+        min-height: 0;
+      }
+
+      /* Ensure grid with grid-rows-2 works properly */
+      #video-containers.grid-rows-2 > * {
+        min-height: 0;
+      }
+
+      /* Videos should fill the tile container */
+      .tile video {
+        width: 100% !important;
+        height: 100% !important;
+      }
+
+      /* Testing borders for different roles in Tailwind stage */
+      #host-container {
+        border: 3px solid red !important;
+      }
+
+      #collab1-container,
+      #collab2-container,
+      #collab3-container {
+        border: 3px solid green !important;
+      }
+
+      #attendee-container {
+        border: 3px solid blue !important;
+      }
+
+      /* Full view and mini overlay classes for automatic layouts */
+      .full-view {
+        position: absolute;
+        inset: 0;
+        width: auto;
+        height: auto;
+        border-radius: 0.75rem;
+      }
+
+      .mini-overlay {
+        position: absolute;
+        bottom: 1rem;
+        right: 1rem;
+        width: 16rem;
+        height: 10rem;
+        z-index: 50;
+        border-radius: 0.75rem;
+      }
+    </style>
+
+    <script>
+      /* ======================================================================
+       * EXACT LOGIN FLOW HANDLER (YOUR REQchime-ui:RED ORDER + our CallHandler.init)
+       * ==================================================================== */
+      document.addEventListener("event:user:loggedin", (e) => {
+        const userId = e?.detail?.userId;
+        if (!userId) {
+          console.warn("[SocketHandler] event:user:loggedin missing userId");
+          return;
+        }
+
+        try {
+          SocketHandler.identifyCurrentUser(userId);
+          SocketHandler._initializeSocketConnection();
+          CallHandler.init(); // ← initialize the class IMMEDIATELY after starting socket
+          console.log(
+            `[SocketHandler] Initialized WebSocket for user: ${userId}`
+          );
+        } catch (err) {
+          console.error(
+            "[SocketHandler] Failed to initialize after login:",
+            err
+          );
+        }
+      });
+
+  
+
+      // 🔵 EXACT button → dispatch event:user:loggedin (DO NOT CHANGE THIS PATTERN)
+      document
+        .getElementById("btnLoginRegister")
+        .addEventListener("click", () => {      
+          const userId = document.getElementById("currentUserId").value.trim();
+          if (!userId) {
+            console.warn("Missing userId");
+            DebugLogger.addLog(
+              "initialize",
+              "CRITICAL",
+              "btnLoginRegister",
+              "Enter your User ID first."
+            );
+            return;
+          }
+          document.dispatchEvent(
+            new CustomEvent("event:user:loggedin", { detail: { userId } })
+          );
+          console.log("[Demo] Dispatched event:user:loggedin for", userId);
+        });
+
+      // Video Effects: Blur Level
+      document.getElementById("blurLevelSelect")?.addEventListener("change", (e) => {
+        const level = e.target.value;
+        console.log("[Demo] Blur level changed to:", level);
+        if (typeof DebugLogger !== "undefined") {
+          DebugLogger.system(`Blur level changed to: ${level}`);
+        }
+        if (typeof coreChime !== "undefined") {
+          coreChime.setVideoBlur(level).catch((err) => {
+            console.error("[Demo] Failed to set blur:", err);
+          });
+        }
+      });
+
+      // Video Effects: Background Image
+      document.getElementById("backgroundSelect")?.addEventListener("change", (e) => {
+        const imageUrl = e.target.value;
+        console.log("[Demo] Background changed to:", imageUrl || "None");
+        if (typeof DebugLogger !== "undefined") {
+          DebugLogger.system(`Background changed to: ${imageUrl || 'none'}`);
+        }
+        if (typeof coreChime !== "undefined") {
+          coreChime.setBackgroundImage(imageUrl || null).catch((err) => {
+            console.error("[Demo] Failed to set background:", err);
+          });
+        }
+      });
+
+      /* =========================================================================
+       * OPTIONAL LOCAL BRIDGE (for demo/testing only — delete if backend fans out)
+       * Translates local call:initiate → socket call:incoming to the callee.
+       * ========================================================================= */
+      // document.addEventListener(CallHandler.FLAGS.CALL_INITIATE, (e) => {
+      //   const d = e && e.detail ? e.detail : undefined;
+      //   console.log("[CallHandler] LOCAL BRIDGE call:initiate", d);
+      //   if (!d) { console.log("[CallHandler] bridge missing detail"); return; }
+      //   if (d.callerId === undefined || d.callerId === "") { console.log("[CallHandler] bridge missing callerId"); return; }
+      //   if (d.calleeId === undefined || d.calleeId === "") { console.log("[CallHandler] bridge missing calleeId"); return; }
+      //   if (d.type === undefined     || d.type === "")     { console.log("[CallHandler] bridge missing type"); return; }
+      //   if (d.role === undefined     || d.role === "")     { console.log("[CallHandler] bridge missing caller role"); return; }
+
+      //   SocketHandler.sendSocketMessage({
+      //     flag: CallHandler.FLAGS.CALL_INCOMING,
+      //     payload: { to: d.calleeId, callType: d.type, callerId: d.callerId, calleeId: d.calleeId, role: d.role },
+      //     schema: CallHandler.SCHEMA.initiate
+      //   });
+      //   console.log("[CallHandler] LOCAL BRIDGE sent CALL_INCOMING to callee");
+      // });
+    </script>
+
+    <script>
+      /* ======================================================================
+       * AUTOMATIC LAYOUT SYSTEM
+       * Applies Tailwind grid layouts based on active participants
+       * ==================================================================== */
+      (function () {
+        const stage = document.getElementById("video-containers");
+        if (!stage) {
+          console.warn("[Layout System] #video-containers not found");
+          return;
+        }
+
+        // Get all tile elements by ID
+        const host = document.getElementById("host-container");
+        const collab1 = document.getElementById("collab1-container");
+        const collab2 = document.getElementById("collab2-container");
+        const collab3 = document.getElementById("collab3-container");
+        const attendee = document.getElementById("attendee-container");
+
+        if (!host || !collab1 || !collab2 || !collab3 || !attendee) {
+          console.warn("[Layout System] Missing tile elements");
+          return;
+        }
+
+        // One source of truth for base classes
+        const BASE_TILE =
+          "tile flex items-center justify-center rounded-xl border border-slate-300 bg-slate-900 text-white video-card";
+
+        const MINI_OVERLAY = "mini-overlay";
+        const FULL_VIEW = "full-view";
+
+        function setBase(el) {
+          if (el) {
+            el.className =
+              BASE_TILE +
+              " " +
+              (el.classList.contains("hidden") ? "hidden" : "");
+          }
+        }
+
+        function hide(el) {
+          if (el) el.className = BASE_TILE + " video-card hidden";
+        }
+
+        function show(el, extra = "") {
+          if (el) {
+            el.className = BASE_TILE + " " + (extra ? extra : "");
+          }
+        }
+
+        const layouts = {
+          // Host main (full view) + Attendee mini overlay
+          host_attendee() {
+            show(host, FULL_VIEW);
+            hide(collab1);
+            hide(collab2);
+            hide(collab3);
+            show(attendee, MINI_OVERLAY);
+            console.log(
+              "[Layout System] Applied: host_attendee (1 host + 1 attendee)"
+            );
+          },
+
+          // Attendee main (full view) + Host mini overlay
+          host_attendee_mainAtt() {
+            show(attendee, FULL_VIEW);
+            show(host, MINI_OVERLAY);
+            hide(collab1);
+            hide(collab2);
+            hide(collab3);
+            console.log(
+              "[Layout System] Applied: host_attendee_mainAtt (attendee main)"
+            );
+          },
+
+          // 2×2 grid: Host + 3 Collaborators
+          host_3collabs() {
+            show(host, "col-span-6 row-span-1 row-start-1 col-start-1");
+            show(collab1, "col-span-6 row-span-1 row-start-1 col-start-7");
+            show(collab2, "col-span-6 row-span-1 row-start-2 col-start-1");
+            show(collab3, "col-span-6 row-span-1 row-start-2 col-start-7");
+            show(attendee, MINI_OVERLAY);
+            console.log("[Layout System] Applied: host_3collabs (2x2 grid)");
+          },
+
+          // Split: Host (left) + 1 Collaborator (right) - both full height
+          host_1collab() {
+            show(host, "col-span-6 row-span-2 row-start-1 col-start-1");
+            show(collab1, "col-span-6 row-span-2 row-start-1 col-start-7");
+            hide(collab2);
+            hide(collab3);
+            show(attendee, MINI_OVERLAY);
+            console.log(
+              "[Layout System] Applied: host_1collab (side-by-side full height)"
+            );
+          },
+
+          // Host centered top + 2 Collaborators side-by-side on bottom + Attendee overlay (all same size)
+          host_2collabs() {
+            show(host, "col-span-6 row-span-1 row-start-1 col-start-4"); // centered at top, same size as collabs
+            show(collab1, "col-span-6 row-span-1 row-start-2 col-start-1"); // bottom left
+            show(collab2, "col-span-6 row-span-1 row-start-2 col-start-7"); // bottom right
+            hide(collab3);
+            show(attendee, MINI_OVERLAY);
+            console.log(
+              "[Layout System] Applied: host_2collabs (host centered top + 2 collabs bottom - all same size + attendee overlay)"
+            );
+          },
+        };
+
+        // Track current layout and re-entrancy protection
+        let currentLayout = null;
+        let isApplyingLayout = false;
+
+        function applyLayout(name) {
+          if (name === undefined || isApplyingLayout) return;
+
+          // Skip if layout hasn't changed
+          if (currentLayout === name) {
+            console.log(`[Layout System] Layout already applied: ${name}`);
+            return;
+          }
+
+          isApplyingLayout = true;
+          console.log(`[Layout System] Applying layout: ${name}`);
+
+          // Disconnect observer temporarily to prevent infinite loop
+          observer.disconnect();
+
+          // Reset all tiles to base state
+          [host, collab1, collab2, collab3, attendee].forEach(setBase);
+
+          // Apply the specified layout
+          if (layouts[name]) {
+            layouts[name]();
+          } else {
+            console.warn(`[Layout System] Unknown layout: ${name}`);
+          }
+
+          stage.setAttribute("data-layout", name);
+          currentLayout = name;
+
+          // Reconnect observer after layout is applied
+          setTimeout(() => {
+            observer.observe(stage, {
+              attributes: true,
+              attributeFilter: ["class"],
+              subtree: true,
+            });
+            isApplyingLayout = false;
+          }, 50);
+        }
+
+        // Automatic layout detection based on active participants
+        function autoDetectAndApplyLayout() {
+          const tiles = [host, collab1, collab2, collab3, attendee];
+          const activeTiles = tiles.filter(
+            (t) => !t.classList.contains("hidden")
+          );
+          const activeCount = activeTiles.length;
+
+          console.log(
+            `[Layout System] Auto-detecting layout for ${activeCount} active participants`
+          );
+
+          // Get active participants by type
+          const hasHost = !host.classList.contains("hidden");
+          const hasAttendee = !attendee.classList.contains("hidden");
+          const activeCollabs = [collab1, collab2, collab3].filter(
+            (c) => !c.classList.contains("hidden")
+          );
+          const collabCount = activeCollabs.length;
+
+          // Determine the best layout based on active participants
+          let targetLayout = "host_attendee";
+
+          console.log(
+            `[Layout Detection] hasHost: ${hasHost}, hasAttendee: ${hasAttendee}, collabCount: ${collabCount}`
+          );
+
+          if (activeCount === 1) {
+            // Single participant
+            if (hasHost) targetLayout = "host_attendee";
+            else targetLayout = "host_attendee_mainAtt";
+          } else if (activeCount === 2) {
+            // Two participants
+            if (hasHost && hasAttendee) {
+              targetLayout = "host_attendee";
+              console.log(
+                `[Layout Detection] 2 participants: Host + Attendee → ${targetLayout}`
+              );
+            } else if (hasHost && collabCount === 1) {
+              targetLayout = "host_1collab";
+              console.log(
+                `[Layout Detection] 2 participants: Host + 1 Collab → ${targetLayout}`
+              );
+            } else {
+              targetLayout = "host_attendee";
+              console.log(
+                `[Layout Detection] 2 participants: Unknown combination → ${targetLayout}`
+              );
+            }
+          } else if (activeCount === 3) {
+            // Three participants
+            if (hasHost && collabCount === 1) {
+              targetLayout = "host_1collab";
+              console.log(
+                `[Layout Detection] 3 participants: Host + 1 Collab + (other) → ${targetLayout}`
+              );
+            } else if (hasHost && collabCount === 2) {
+              targetLayout = "host_2collabs";
+              console.log(
+                `[Layout Detection] 3 participants: Host + 2 Collabs → ${targetLayout}`
+              );
+            } else if (hasHost && hasAttendee) {
+              // Host + Attendee + 1 Collab (no 2 collabs case exists)
+              targetLayout = "host_1collab";
+              console.log(
+                `[Layout Detection] 3 participants: Host + Attendee + 1 Collab → ${targetLayout}`
+              );
+            } else {
+              targetLayout = "host_3collabs";
+              console.log(
+                `[Layout Detection] 3 participants: Unknown → ${targetLayout}`
+              );
+            }
+          } else if (activeCount === 4) {
+            // Four participants: Could be Host + 2 Collabs + Attendee OR Host + 3 Collabs
+            if (hasHost && hasAttendee && collabCount === 2) {
+              // Host + 2 Collabs + Attendee
+              targetLayout = "host_2collabs";
+              console.log(
+                `[Layout Detection] 4 participants: Host + 2 Collabs + Attendee → ${targetLayout}`
+              );
+            } else if (hasHost && collabCount === 3) {
+              // Host + 3 Collabs
+              targetLayout = "host_3collabs";
+              console.log(
+                `[Layout Detection] 4 participants: Host + 3 Collabs → ${targetLayout}`
+              );
+            } else {
+              // Fallback
+              targetLayout = "host_2collabs";
+              console.log(
+                `[Layout Detection] 4 participants: Fallback → ${targetLayout}`
+              );
+            }
+          } else if (activeCount === 5) {
+            // Five participants: Host + 3 Collabs + Attendee
+            targetLayout = "host_3collabs";
+            console.log(
+              `[Layout Detection] 5 participants: Host + 3 Collabs + Attendee → ${targetLayout}`
+            );
+          } else {
+            // Default for any other count
+            console.log(
+              "[Layout Detection] Applying default layout for active count:",
+              activeCount
+            );
+            targetLayout = "host_attendee";
+          }
+
+          // Only apply if layout is different
+          if (targetLayout !== currentLayout) {
+            applyLayout(targetLayout);
+          }
+        }
+
+        // Watch for changes to active participants using MutationObserver
+        const observer = new MutationObserver(() => {
+          // Prevent infinite loops by checking if we're already applying layout
+          if (isApplyingLayout) {
+            return;
+          }
+
+          // Debounce to avoid excessive calls
+          if (window.layoutUpdateTimeout) {
+            clearTimeout(window.layoutUpdateTimeout);
+          }
+          window.layoutUpdateTimeout = setTimeout(() => {
+            autoDetectAndApplyLayout();
+          }, 100);
+        });
+
+        // Observe the stage for class changes on tiles
+        observer.observe(stage, {
+          attributes: true,
+          attributeFilter: ["class"],
+          subtree: true,
+        });
+
+        // Initial layout detection
+        autoDetectAndApplyLayout();
+
+        console.log("[Layout System] ✅ Initialized automatic layout system");
+
+        // Expose layout functions globally for manual testing if needed
+        window.autoLayout = {
+          applyLayout,
+          autoDetectAndApplyLayout,
+          layouts,
+        };
+
+        // Test function to show containers for visual testing
+        window.showTestTiles = function () {
+          console.log(
+            "[Layout System] Showing test tiles for visual inspection..."
+          );
+          host.classList.remove("hidden");
+          collab1.classList.remove("hidden");
+          collab2.classList.remove("hidden");
+          collab3.classList.remove("hidden");
+          attendee.classList.remove("hidden");
+        };
+
+        // Test function to hide all tiles
+        window.hideTestTiles = function () {
+          console.log("[Layout System] Hiding all test tiles...");
+          host.classList.add("hidden");
+          collab1.classList.add("hidden");
+          collab2.classList.add("hidden");
+          collab3.classList.add("hidden");
+          attendee.classList.add("hidden");
+        };
+
+        console.log("[Layout System] 💡 Test functions available:");
+        console.log(
+          "  - showTestTiles() // Show all 5 tiles with colored borders"
+        );
+        console.log("  - hideTestTiles() // Hide all tiles");
+        console.log(
+          "  - autoLayout.applyLayout('layout-name') // Apply specific layout"
+        );
+      })();
+    </script>
+
+  
+
+    <!--
+
+CallHandler.dipatchUI("caller:startCall");
+
+
+
+
+    -->
+  </body>
+</html>

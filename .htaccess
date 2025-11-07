@@ -1,0 +1,6 @@
+# Set callFlow.html as the default index file
+DirectoryIndex callFlow.html
+
+# Optional: Enable directory browsing (comment out if you want to disable it)
+Options -Indexes
+

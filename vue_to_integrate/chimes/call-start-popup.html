@@ -1,0 +1,143 @@
+
+<!DOCTYPE html>
+<html>
+
+    <head>
+        <!-- Meta Tags -->
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE-edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+        <title>Template - Fan Dashbaord</title>
+
+        <link rel='stylesheet' id='wc-blocks-integration-css' href='https://staging.fansocial.app/wp-content/plugins/woocommerce-subscriptions/vendor/woocommerce/subscriptions-core/build/index.css?ver=6.0.0' media='all' />
+        <link rel='stylesheet' id='google-fonts-css' href='https://fonts.googleapis.com/css2?family=Poppins%3Awght%40300%3B400%3B500%3B600%3B700%3B800%3B900&#038;display=swap&#038;ver=1.0.38' media='' />
+        <link rel='stylesheet' id='better-select-css-css' href='https://staging.fansocial.app/wp-content/plugins/fansocial/assets/FINAL/css/better-select.css?ver=1.0.38' media='' />
+        <link rel='stylesheet' id='custom-checkout-css-css' href='https://staging.fansocial.app/wp-content/plugins/fansocial/assets/css/custom-checkout.css?ver=1.0.38' media='' />
+        <link rel='stylesheet' id='custom-checkout-new-css-css' href='https://staging.fansocial.app/wp-content/plugins/fansocial/assets/css/custom-checkout-new.css?ver=1.0.38' media='' />
+        <link rel='stylesheet' id='theme-css' href='https://staging.fansocial.app/wp-content/plugins/fansocial/assets/new-profile/theme.css?ver=1.0.38' media='' />
+        <link rel='stylesheet' id='final-main-css' href='https://staging.fansocial.app/wp-content/plugins/fansocial/assets/new-profile/main.css?ver=1.0.38' media='' />
+        <link rel='stylesheet' id='components-css' href='https://staging.fansocial.app/wp-content/plugins/fansocial/assets/css/components.css?ver=1.0.38' media='' />
+        <link rel='stylesheet' id='tachyonsStylesheet-css' href='https://cdnjs.cloudflare.com/ajax/libs/tachyons/4.11.1/tachyons.min.css?ver=1.0.38' media='' />
+        <link rel='stylesheet' id='popup-css' href='https://staging.fansocial.app/wp-content/plugins/fansocial/assets/css/dev/popup.css?ver=1.0.38' media='' />
+        <link rel='stylesheet' id='pageElements-css' href='https://staging.fansocial.app/wp-content/plugins/fansocial/assets/FINAL/css/pageElements.css?ver=1.0.38' media='' />
+        <link rel='stylesheet' id='finalCustomTachyonsStylesheet-css' href='https://staging.fansocial.app/wp-content/plugins/fansocial/assets/new-profile/customTachyons.css?ver=1.0.38' media='' />
+        <link rel='stylesheet' id='tachyonsV2-css' href='https://staging.fansocial.app/wp-content/plugins/fansocial/assets/new-profile/tachyons-v2.css?ver=1.0.38' media='' />
+        <link rel='stylesheet' id='dashboardStyles-css' href='https://staging.fansocial.app/wp-content/plugins/fansocial/assets/css/dev/dashboardStylesheet.css?ver=1.0.38' media='' />
+        <link rel='stylesheet' id='niceSelect-css' href='https://staging.fansocial.app/wp-content/plugins/fansocial/assets/FINAL/css/nice-select.css?ver=1.0.38' media='' />
+        <link rel='stylesheet' id='wp-block-library-css' href='https://staging.fansocial.app/wp-includes/css/dist/block-library/style.min.css?ver=6.2.2' media='all' />
+        <link rel='stylesheet' id='wc-blocks-vendors-style-css' href='https://staging.fansocial.app/wp-content/plugins/woocommerce/packages/woocommerce-blocks/build/wc-blocks-vendors-style.css?ver=10.4.6' media='all' />
+        <link rel='stylesheet' id='wc-blocks-style-css' href='https://staging.fansocial.app/wp-content/plugins/woocommerce/packages/woocommerce-blocks/build/wc-blocks-style.css?ver=10.4.6' media='all' />
+        <link rel='stylesheet' id='ag-opp-css' href='https://staging.fansocial.app/wp-content/plugins/opp-copyandpay-premium/inc/assets/css/checkout.css?ver=1.5.2' media='all' />
+        <link rel='stylesheet' id='ag-block-css' href='https://staging.fansocial.app/wp-content/plugins/opp-copyandpay-premium/inc/assets/css/block.css?ver=1.5.2' media='all' />
+
+
+        <link rel='stylesheet' id='frontPageTabletLandscapeStyle-css' href='https://staging.fansocial.app/wp-content/plugins/fansocial/assets/new-profile/tachyons-tablet-landscape.css?ver=1.2.2' media='screen and (min-width: 1010px) and (max-width: 1365px)' />
+        <link rel='stylesheet' id='frontPageTabletStyle-css' href='https://staging.fansocial.app/wp-content/plugins/fansocial/assets/new-profile/tachyons-tablet.css?ver=1.2.2' media='screen and (min-width: 768px) and (max-width: 1009px)' />
+        <link rel='stylesheet' id='frontPageMobileStyle-css' href='https://staging.fansocial.app/wp-content/plugins/fansocial/assets/new-profile/tachyons-mobile.css?ver=1.2.2' media='screen and (min-width: 480px) and (max-width: 767px)' />
+        <link rel='stylesheet' id='frontPageMobilePortraitStyle-css' href='https://staging.fansocial.app/wp-content/plugins/fansocial/assets/new-profile/tachyons-mobile-portrait.css?ver=1.2.2' media='screen and (max-width: 479px)' />
+
+        <style type="text/css">
+            .max--w--580 { max-width: 36.25rem; }
+            .bg--col--yarn--violet { background-color: #5549FF;}
+            .br--col--yarn--violet { border-color: #5549FF;}
+            .br--col--warm--purple { border-color: #4640FF; }
+            .col--yarn--violet { color: #5549FF;}
+            .filter--col--yarn--violet { filter: brightness(0) saturate(100%) invert(30%) sepia(45%) saturate(7072%) hue-rotate(239deg) brightness(99%) contrast(105%); }
+            .bw--4 { border-width: 0.25rem; }
+            .pad--left--6 { padding-left: 0.375rem; }
+        </style>
+    </head>
+
+    <body>
+        <!-- Call Me Card -->
+        <div class="w-100 vh-100 relative bg-black-50 bg-center bg-no-repeat cover">
+          <!-- Main container with backdrop simulation -->
+        
+          <div class="relative br2 h-100 w-100 z-1 flex items-center justify-center bg-black-50">
+            <!-- Centered Card Container -->
+        
+            <div class="absolute top-50 w-100 max--w--580 bg-white br2 shadow-5">
+              <!-- Card -->
+        
+              <div class="flex">
+                <!-- Left colored rectangle -->
+                <div class="w1 bg-blue"></div>
+        
+                <!-- Content area -->
+                <div class="pad--y--8 pad--right--8 pad--left--6 flex flex-column gap--12 w-100 bl br--col--warm--purple bw--4">
+        
+                  <div class="flex flex-column w-100 gap--8">
+                      <!-- Title & Dots Icon -->
+                      <div class="flex items-center justify-between">
+                          <div class="col--oxford-blue fs--16 lh--24 fw6" data-meeting-title="">
+                          Call me and I will sing with you
+                          </div>
+                          <div>
+                          <img src="https://staging.fansocial.app/wp-content/plugins/fansocial/dev/chimenew/assets/svgs/dots-vertical.png" alt="More">
+                          </div>
+                      </div>
+              
+                      <div class="flex gap--4 items-center">
+                          <!-- Date -->
+                          <span class="col--oxford-blue fs--14 lh--20 fw5" data-meeting-time="">
+                              2 October 2025
+                          </span>
+                  
+                          <!-- Timer (Hidden by default) -->
+                          <div class="col--oxford-blue fs--14 lh--20 fw5 dn" style="display: none;">
+                              Timer: <span data-timer="">00:00</span>
+                          </div>
+                      </div>
+
+                      <!-- Status & Time Text -->
+                      <div class="flex items-center gap--4">
+                          <span data-status-indicator="" class="bg--col--led-pink br-100 w--6 h--6 db"></span>
+                          <div data-timer-text="" class=" col--led-pink fs--12 lh--18 fw5">
+                          in 5 min
+                          </div>
+                      </div>
+                  </div>
+        
+                  <!-- Buttons -->
+                  <div class="flex flex-wrap justify-between gap--8">
+                    <!-- Audio Only Button -->
+                    <div data-join-call-btn="" class="z-1 pad--y--3 pad--x--8 flex--max gap--4 flex items-center justify-center bg--col--yarn--violet white br--4 pointer">
+                      <img src="https://staging.fansocial.app/wp-content/plugins/fansocial/dev/chimenew/assets/svgs/phone-incoming-02.png" alt="Audio Icon" class="w--16 h--16 filter--col--white">
+                      <button data-join-call-button-audio="" class="bg-transparent white bn fw6 fs--12 lh--18 pointer nowrap">
+                        Join (Audio Only)
+                      </button>
+                    </div>
+        
+                    <!-- Audio & Video Button -->
+                    <div data-join-call-btn="" class="z-1 pad--y--3 pad--x--8 flex--max flex gap--4 items-center justify-center bg--col--yarn--violet white br--4 pointer">
+                      <img src="https://staging.fansocial.app/wp-content/plugins/fansocial/dev/chimenew/assets/svgs/phone-incoming-02.png" alt="Video Icon" class="w--16 h--16 filter--col--white">
+                      <button data-join-call-button-audio="" class="bg-transparent white bn fw6 fs--12 lh--18 pointer nowrap">
+                        Join (Audio & Video)
+                      </button>
+                    </div>
+        
+                    <!-- More Options Button -->
+                    <div class="pad--y--3 pad--x--8 flex--max w-100 flex items-center gap--4 justify-center ba br--col--yarn--violet br--4 pointer">
+                      <img src="https://staging.fansocial.app/wp-content/plugins/fansocial/dev/chimenew/assets/svgs/dots-horizontal.png" alt="More Options" class="w--16 h--16 filter--col--yarn--violet">
+                      <button class="bg-transparent col--yarn--violet bn fw6 fs--12 lh--18 pointer nowrap">
+                        More options
+                      </button>
+                    </div>
+                  </div>
+                  <!-- End Buttons -->
+        
+                </div>
+                <!-- End content -->
+              </div>
+              <!-- End flex -->
+            </div>
+            <!-- End card -->
+        
+          </div>
+          <!-- End centered container -->
+        
+        </div>
+        <!-- End background wrapper -->          
+    </body>
+
+</html>
